@@ -1,0 +1,87 @@
+# Docker Compose for SDN layer: Ryu controller + Open vSwitch
+version: "3.8"
+services:
+  ryu:
+    image: osrg/ryu:latest
+    container_name: ryu
+    # Use the built-in simple_switch_13 app (OpenFlow 1.3)
+    command: ryu-manager ryu.app.simple_switch_13
+    volumes:
+      - ./sdn:/ryu/app:ro
+    # Ports are intentionally not published to the host to avoid conflicts;
+    # containers communicate over the Docker network (service name `ryu`).
+    networks:
+      - sdn-net
+
+  ovs:
+    build:
+      context: ./ovs
+    container_name: ovs-switch
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./ovs/init_ovs.sh:/usr/local/bin/init_ovs.sh:ro
+    depends_on:
+      - ryu
+    network_mode: "host"
+
+  # DaaS services: desktop (XFCE + xrdp), guacd and Guacamole webapp
+  daas-desktop:
+    build:
+      context: ./daas/desktop
+    container_name: daas-desktop
+    restart: unless-stopped
+    ports:
+      - "3389:3389"
+    networks:
+      - daas-net
+
+  guacd:
+    image: guacamole/guacd:1.5.4
+    container_name: guacd
+    restart: unless-stopped
+    networks:
+      - daas-net
+
+  guac-mysql:
+    image: mysql:8.0
+    container_name: guac-mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpass
+      - MYSQL_DATABASE=guacamole_db
+      - MYSQL_USER=guacamole_user
+      - MYSQL_PASSWORD=guacdbpass
+    volumes:
+      - ./daas/guacamole/mysql:/docker-entrypoint-initdb.d:ro
+    networks:
+      - daas-net
+
+  guacamole:
+    image: guacamole/guacamole:1.5.4
+    container_name: guacamole
+    restart: "on-failure:3"
+    ports:
+      - "8090:8080"
+    environment:
+      - GUACD_HOSTNAME=guacd
+    volumes:
+      - ./daas/guacamole/user-mapping.xml:/etc/guacamole/user-mapping.xml:ro
+      - ./daas/guacamole/guacamole.properties:/etc/guacamole/guacamole.properties:ro
+      - ./daas/guacamole/extensions:/etc/guacamole/extensions:ro
+    depends_on:
+      - guacd
+      - daas-desktop
+    networks:
+      - daas-net
+
+networks:
+  sdn-net:
+    driver: bridge
+  daas-net:
+    driver: bridge
+
+  # DaaS services: desktop (XFCE + xrdp), guacd and Guacamole webapp
+

@@ -1,0 +1,11 @@
+# Exemple de configuration multi-tenant
+# Chaque tenant a un `name`, un `vni` (VxLAN Network Identifier) et un nombre d'instances.
+
+tenants:
+  - name: tenant1
+    vni: 100
+    instances: 2
+
+  - name: tenant2
+    vni: 200
+    instances: 1

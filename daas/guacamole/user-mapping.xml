@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<user-mapping>
+  <!-- Simple file-based authentication for Guacamole -->
+  <authorize username="demo" password="demo">
+    <connection name="tenant-desktop">
+      <protocol>rdp</protocol>
+      <param name="hostname">daas-desktop</param>
+      <param name="port">3389</param>
+      <param name="username">guac</param>
+      <param name="password">guacpass</param>
+    </connection>
+  </authorize>
+</user-mapping>

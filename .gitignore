@@ -1,0 +1,41 @@
+# Byte-compiled Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Logs and databases
+*.log
+*.sqlite3
+demo_output.txt
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Docker
+docker-compose.override.yml
+*.env
+.env
+
+# Guacamole downloads and runtime DB artifacts
+daas/guacamole/download/
+daas/guacamole/mysql/
+
+# Node
+node_modules/
+
+# Terraform
+.terraform/
